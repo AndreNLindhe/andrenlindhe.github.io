@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analys i praktiken: fyra par gränssnitt – Gränssnittsdesign område 3</title>
+  <link rel="stylesheet" href="../stil.css">
+  <style>
+    /* Sidans egna delar. Allt som hör till de påhittade sajterna har prefixet s-,
+       så att elevpaketets klasser (.kort, .sok, .knapp …) inte läcker in i dem. */
+
+    /* ---------- Markeringar i textexemplen ---------- */
+    :root { --lila: #6d4fc4; }
+    @media (prefers-color-scheme: dark) { :root { --lila: #b9a2f5; } }
+
+    .m-konv  { background: color-mix(in srgb, var(--webb) 18%, transparent); border-radius: 3px; padding: 0 2px; }
+    .m-val   { background: color-mix(in srgb, var(--gran) 24%, transparent); border-radius: 3px; padding: 0 2px; }
+    .m-skal  { text-decoration: underline 2px var(--ok); text-underline-offset: 3px; }
+    .m-bli   { text-decoration: underline 2px dashed var(--lila); text-underline-offset: 3px; }
+    .m-omd   { text-decoration: line-through wavy var(--varning); text-decoration-thickness: 1.5px; }
+
+    .forklaring { list-style: none; padding: 0; display: grid; gap: 0.45rem; }
+    .forklaring li { display: flex; gap: 0.7rem; align-items: baseline; }
+    .forklaring li > span:first-child { flex: 0 0 9.5rem; }
+
+    /* ---------- Sajten som byggs ---------- */
+    .egen {
+      background: var(--gran-svag);
+      border: 1px solid var(--linje);
+      border-left: 3px solid var(--gran);
+      border-radius: 0 var(--rundning) var(--rundning) 0;
+      padding: 1rem 1.2rem;
+      margin: 0 0 1.8rem;
+      max-width: var(--las);
+    }
+    .egen p { margin: 0 0 0.4rem; }
+    .egen p:last-child { margin: 0; }
+    .egen .etikett {
+      display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gran); font-weight: 660; margin-bottom: 0.3rem;
+    }
+
+    /* ---------- Två attrapper bredvid varandra ---------- */
+    .par {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+      gap: 1.4rem;
+      margin: 0 0 2rem;
+    }
+    .attrapp { margin: 0; min-width: 0; }
+    .attrapp figcaption { font-size: 0.88rem; color: var(--dov); margin-top: 0.55rem; line-height: 1.4; }
+    .attrapp figcaption b { color: var(--text); }
+
+    .webblasare {
+      border: 1px solid var(--linje-stark);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--skugga);
+      background: #fff;
+    }
+    .webblasare .s-flik {
+      display: flex; align-items: center; gap: 0.35rem;
+      padding: 0.45rem 0.7rem;
+      background: #e9e7e2; color: #555; font-size: 0.72rem;
+    }
+    .s-flik i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #cfccc5; display: inline-block; }
+    .s-flik span { margin-left: 0.5rem; }
+
+    .sajt { font-size: 13px; line-height: 1.4; min-height: 21rem; }
+    .sajt ul { list-style: none; margin: 0; padding: 0; max-width: none; }
+    .sajt p { max-width: none; margin: 0; }
+    .sajt button, .sajt input { font: inherit; }
+    .s-topp { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; flex-wrap: wrap; }
+    .s-meny { display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+    .s-bild { border-radius: 6px; display: grid; place-items: center; font-size: 1.6rem; }
+
+    /* Fall 1: Grytan */
+    .s-grytan { background: #fff8f2; color: #3b2418; }
+    .s-grytan .s-topp { background: #fff; border-bottom: 1px solid #f0dfd1; }
+    .s-grytan .s-logo { font-family: Georgia, serif; font-weight: 700; font-size: 1.25rem; color: #b4532a; }
+    .s-grytan .s-meny span:last-child { opacity: 0.8; }
+    .s-grytan .s-hjalte {
+      margin: 0.9rem; height: 7.5rem; border-radius: 8px; padding: 0.9rem;
+      background: linear-gradient(120deg, #e9a26b, #b4532a);
+      color: #fff; display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .s-grytan .s-hjalte strong { font-family: Georgia, serif; font-size: 1.35rem; }
+    .s-grytan h4 { font-family: Georgia, serif; margin: 0.2rem 0.9rem 0.5rem; font-size: 1rem; }
+    .s-grytan .s-recept { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; padding: 0 0.9rem 1rem; }
+    .s-grytan .s-recept li { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(80, 40, 20, 0.12); }
+    .s-grytan .s-recept .s-bild { height: 3.6rem; border-radius: 0; background: #f3c9a5; }
+    .s-grytan .s-recept div:last-child { padding: 0.4rem 0.5rem 0.5rem; }
+    .s-grytan .s-recept b { font-family: Georgia, serif; display: block; font-size: 0.85rem; line-height: 1.2; }
+    .s-grytan .s-meta { color: #8a6a58; font-size: 0.72rem; display: flex; justify-content: space-between; }
+    .s-grytan .s-hjarta { color: #b4532a; }
+
+    .s-b1 { background: linear-gradient(135deg, #c98a3d, #8a4b1f) !important; }
+    .s-b2 { background: linear-gradient(135deg, #e7b24c, #b4532a) !important; }
+    .s-b3 { background: linear-gradient(135deg, #f0cf8f, #c98a3d) !important; }
+    .s-b4 { background: linear-gradient(135deg, #f3e3a1, #d9a441) !important; }
+    .s-b5 { background: linear-gradient(135deg, #fbe7a6, #e0b23a) !important; }
+    .s-b6 { background: linear-gradient(135deg, #e9d8b8, #a88550) !important; }
+
+    /* Fall 1: Skafferiet */
+    .s-skafferiet { background: #f4f8f1; color: #1f3324; }
+    .s-skafferiet .s-topp { border-bottom: 1px solid #dce8d5; background: #fff; }
+    .s-skafferiet .s-logo { font-weight: 800; font-size: 1.15rem; color: #2f7a3f; letter-spacing: -0.02em; }
+    .s-skafferiet .s-logo::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; background: #7cc36a; border-radius: 0 60% 0 60%; margin-right: 0.3rem; }
+    .s-skafferiet .s-hjalte { padding: 1rem 0.9rem 0.6rem; }
+    .s-skafferiet .s-hjalte strong { font-size: 1.3rem; display: block; margin-bottom: 0.5rem; }
+    .s-skafferiet .s-falt {
+      background: #fff; border: 1.5px solid #9cc79a; border-radius: 8px; padding: 0.4rem;
+      display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center;
+    }
+    .s-bricka { background: #2f7a3f; color: #fff; border-radius: 999px; padding: 0.1rem 0.55rem; font-size: 0.78rem; }
+    .s-skafferiet .s-falt em { color: #8aa08c; font-style: normal; font-size: 0.8rem; margin-left: 0.2rem; }
+    .s-skafferiet .s-knapp { margin-top: 0.5rem; background: #2f7a3f; color: #fff; border-radius: 8px; padding: 0.35rem 0.8rem; display: inline-block; font-weight: 600; }
+    .s-skafferiet h4 { margin: 0.6rem 0.9rem 0.4rem; font-size: 0.85rem; font-weight: 600; color: #4b6650; }
+    .s-skafferiet .s-recept { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding: 0 0.9rem 1rem; }
+    .s-skafferiet .s-recept li { background: #fff; border: 1px solid #dce8d5; border-radius: 6px; padding: 0.4rem; }
+    .s-skafferiet .s-recept .s-bild { height: 2.6rem; background: #e3efdc; font-size: 1.2rem; margin-bottom: 0.3rem; }
+    .s-skafferiet .s-recept b { display: block; font-size: 0.8rem; line-height: 1.2; }
+    .s-skafferiet .s-meta { color: #5c7461; font-size: 0.7rem; }
+
+    /* Fall 2: Greppet */
+    .s-greppet { background: #111; color: #f2f2f2; font-family: "Arial Narrow", Arial, sans-serif; }
+    .s-greppet .s-topp { border-bottom: 1px solid #2a2a2a; }
+    .s-greppet .s-logo { font-family: Impact, "Arial Black", sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; }
+    .s-greppet .s-meny { text-transform: uppercase; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; }
+    .s-greppet .s-meny span:first-child { color: #111; background: #e6ff3a; padding: 0 0.35rem; }
+    .s-greppet .s-hjalte { padding: 1rem 0.9rem; }
+    .s-greppet .s-hjalte strong { font-family: Impact, "Arial Black", sans-serif; font-size: 1.7rem; letter-spacing: 0.03em; color: #e6ff3a; display: block; line-height: 1; }
+    .s-dagar { display: flex; gap: 0.3rem; margin: 0.8rem 0 0.5rem; text-transform: uppercase; font-weight: 700; font-size: 0.75rem; }
+    .s-dagar span { border: 1px solid #444; padding: 0.2rem 0.5rem; }
+    .s-dagar span:first-child { border-color: #e6ff3a; color: #e6ff3a; }
+    .s-tider { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+    .s-tider li { border: 1px solid #555; padding: 0.35rem; text-align: center; font-weight: 700; }
+    .s-tider li.s-full { color: #666; border-color: #2c2c2c; text-decoration: line-through; }
+    .s-tider li.s-full small { display: block; text-decoration: none; font-size: 0.65rem; letter-spacing: 0.08em; }
+    .s-greppet .s-knapp { margin-top: 0.7rem; display: inline-block; background: #e6ff3a; color: #111; padding: 0.45rem 1.4rem; font-weight: 800; letter-spacing: 0.08em; }
+    .s-greppet .s-fot { padding: 0.6rem 0.9rem 1rem; color: #888; font-size: 0.75rem; border-top: 1px solid #222; }
+
+    /* Fall 2: Väggen */
+    .s-vaggen { background: #f6f1e8; color: #24324a; font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+    .s-vaggen .s-logo { font-weight: 700; font-size: 1.2rem; color: #3f6fd1; }
+    .s-vaggen .s-meny { font-size: 0.8rem; }
+    .s-vaggen .s-meny span:first-child { font-weight: 700; color: #3f6fd1; }
+    .s-vaggen .s-hjalte { padding: 0.6rem 0.9rem 0.4rem; }
+    .s-vaggen .s-hjalte strong { font-size: 1.35rem; display: block; line-height: 1.15; }
+    .s-steg { display: grid; gap: 0.45rem; margin: 0.8rem 0; }
+    .s-steg li { display: flex; gap: 0.6rem; align-items: center; background: #fff; border-radius: 14px; padding: 0.45rem 0.6rem; }
+    .s-steg li span { flex: 0 0 1.5rem; height: 1.5rem; border-radius: 50%; background: #3f6fd1; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; }
+    .s-info { background: #dfe8fb; border-radius: 14px; padding: 0.45rem 0.7rem; font-size: 0.82rem; }
+    .s-vaggen .s-knapp { margin-top: 0.7rem; display: inline-block; background: #3f6fd1; color: #fff; padding: 0.45rem 1.2rem; border-radius: 999px; font-weight: 700; }
+
+    /* Fall 3: skivbutikerna, gemensamt */
+    .s-butik { background: #fff; color: #1c1c1c; }
+    .s-butik .s-logo { font-weight: 800; font-size: 1.15rem; }
+    .s-korg { margin-left: auto; font-weight: 600; font-size: 0.85rem; }
+    .s-sokrad { display: flex; gap: 0.4rem; padding: 0 0.9rem; }
+    .s-sokrad input { flex: 1; min-width: 0; padding: 0.4rem 0.55rem; border: 1.5px solid #bbb; border-radius: 6px; background: #fff; color: #1c1c1c; }
+    .s-sokrad button { border: none; border-radius: 6px; padding: 0.4rem 0.9rem; color: #fff; font-weight: 600; cursor: pointer; }
+    .s-besked { min-height: 1.3rem; padding: 0.35rem 0.9rem 0; font-size: 0.8rem; }
+    .s-skivor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; padding: 0.5rem 0.9rem 1rem; }
+    .s-skivor li { display: flex; flex-direction: column; gap: 0.15rem; }
+    .s-skivor li[hidden] { display: none; }
+    .s-skivor b { font-size: 0.88rem; }
+    .s-skivor .s-artist { color: #666; font-size: 0.75rem; }
+    .s-skivor .s-pris { font-weight: 700; font-size: 0.82rem; }
+    .s-skivor button { margin-top: 0.25rem; border: none; border-radius: 6px; padding: 0.35rem 0.5rem; color: #fff; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+    .s-omslag { aspect-ratio: 1; border-radius: 4px; position: relative; overflow: hidden; }
+    .s-omslag::after {
+      content: ""; position: absolute; width: 46%; aspect-ratio: 1; right: 8%; bottom: 8%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.85) 0 14%, rgba(0,0,0,0.85) 15% 100%);
+      opacity: 0.55;
+    }
+    .s-o1 { background: linear-gradient(135deg, #4b2c83, #1f8a8a); }
+    .s-o2 { background: linear-gradient(135deg, #f28c38, #d94a8c); }
+    .s-o3 { background: linear-gradient(135deg, #10224a, #e8c23a); }
+    .s-o4 { background: linear-gradient(135deg, #7d8a96, #c9d3db); }
+
+    /* Spår 2: fokus syns inte, något som är sålt visas inte, inget besked */
+    .s-spar2 .s-logo { color: #c8312b; }
+    .s-spar2 .s-sokrad button, .s-spar2 .s-skivor button { background: #c8312b; }
+    .s-spar2 *:focus, .s-spar2 *:focus-visible { outline: none; }
+
+    /* Andra sidan: fokusring, sålt syns men går inte att köpa, besked vid fel */
+    .s-andra .s-logo { color: #1f5fbf; }
+    .s-andra .s-sokrad button, .s-andra .s-skivor button { background: #1f5fbf; }
+    .s-andra *:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+    .s-andra .s-sokrad input.s-fel { border-color: #c0392b; background: #fff5f4; }
+    .s-andra .s-besked.s-fel { color: #b0281c; }
+    .s-andra .s-skivor button:disabled { background: #d9dde3; color: #4a5260; cursor: default; }
+    .s-andra .s-skivor button.s-lagd:disabled { background: #e3efe5; color: #22662f; }
+    .s-andra .s-sald .s-omslag { filter: grayscale(1); opacity: 0.55; }
+    .s-andra .s-sald b, .s-andra .s-sald .s-pris { color: #888; }
+    .s-andra .s-sald .s-pris::after { content: " · Såld"; color: #b0281c; }
+    .s-andra .s-besked button { background: none; border: none; padding: 0; color: #1f5fbf; text-decoration: underline; cursor: pointer; }
+
+    .prova { counter-reset: steg; list-style: none; padding: 0; margin: 0 0 1.4rem; max-width: var(--las); }
+    .prova li { counter-increment: steg; position: relative; padding-left: 2.1rem; margin-bottom: 0.45rem; }
+    .prova li::before {
+      content: counter(steg); position: absolute; left: 0; top: 0.1rem;
+      width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--webb); color: var(--kort);
+      display: grid; place-items: center; font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* Fall 4: telefoner */
+    .telefoner { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 1.4rem; margin: 0 0 2rem; }
+    .telefon {
+      border: 7px solid #23262d; border-radius: 1.6rem; overflow: hidden; max-width: 15rem;
+      box-shadow: var(--skugga); background: #fff;
+    }
+    .telefon .sajt { min-height: 25rem; font-size: 12px; }
+    .s-mobiltopp { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.8rem; }
+    .s-hamburgare { font-size: 1.2rem; line-height: 1; }
+    .s-affisch { margin: 0 0.6rem; border-radius: 8px; padding: 1rem 0.8rem; min-height: 8.5rem; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+    .s-affisch strong { font-size: 1.6rem; line-height: 1; }
+    .s-mknapp { display: block; text-align: center; margin: 0.7rem 0.6rem; padding: 0.5rem; border-radius: 6px; font-weight: 700; }
+    .s-mrubrik { margin: 0.5rem 0.8rem 0.4rem; font-weight: 700; font-size: 0.85rem; }
+    .s-artister { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0 0.6rem 0.8rem; }
+    .s-artister li { border-radius: 6px; height: 3.2rem; padding: 0.3rem 0.4rem; display: flex; align-items: flex-end; font-size: 0.72rem; font-weight: 700; color: #fff; }
+
+    .s-sommarbrus { background: #fff6fb; color: #3a1640; }
+    .s-sommarbrus .s-logo { font-weight: 800; color: #8b2fa8; font-size: 1.05rem; }
+    .s-sommarbrus .s-affisch { background: linear-gradient(160deg, #ff7eb3, #8b2fa8); }
+    .s-sommarbrus .s-mknapp { background: #8b2fa8; color: #fff; }
+    .s-sommarbrus .s-artister li { background: linear-gradient(160deg, #c463d8, #6a1f86); }
+    .s-slutsalt { display: inline-block; margin-top: 0.4rem; background: #fff; color: #8b2fa8; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; align-self: flex-start; }
+
+    .s-skogsrock { background: #12201a; color: #e7efe9; }
+    .s-skogsrock .s-logo { font-family: Impact, "Arial Black", sans-serif; letter-spacing: 0.08em; color: #9fdc8a; font-size: 1.05rem; }
+    .s-skogsrock .s-affisch { background: linear-gradient(170deg, #2f5d3a, #0b1510); border: 1px solid #2f5d3a; }
+    .s-skogsrock .s-mknapp { background: #9fdc8a; color: #12201a; }
+    .s-skogsrock .s-artister li { background: linear-gradient(160deg, #3c6b47, #1b3022); }
+    .s-schema { padding: 0 0.6rem 0.8rem; display: grid; gap: 0.35rem; }
+    .s-schema li { display: flex; gap: 0.5rem; padding: 0.45rem 0.55rem; border-radius: 6px; background: rgba(255,255,255,0.06); }
+    .s-schema li time { font-variant-numeric: tabular-nums; font-weight: 700; flex: 0 0 2.6rem; }
+    .s-schema li.s-pagar { background: #9fdc8a; color: #12201a; }
+    .s-schema li.s-pagar small { display: block; font-weight: 700; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .s-schema li.s-forbi { opacity: 0.45; }
+
+    .s-varljus { background: #fffdf3; color: #2c2a1e; }
+    .s-varljus .s-logo { font-weight: 800; color: #c77d00; font-size: 1.05rem; }
+    .s-varljus .s-rubrik { padding: 0.3rem 0.8rem 0.6rem; }
+    .s-varljus .s-rubrik strong { font-size: 1.35rem; display: block; line-height: 1.1; }
+    .s-varljus .s-rubrik span { color: #7a6f4a; font-size: 0.8rem; }
+    .s-varljus .s-schema li { background: #f5eed2; }
+    .s-varljus .s-schema li.s-pagar { background: #c77d00; color: #fff; }
+
+    /* ---------- Tankegång och textexempel ---------- */
+    ol.tanke { padding-left: 1.4rem; }
+    ol.tanke li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
+    ol.tanke li::marker { color: var(--gran); font-weight: 700; }
+
+    .texter { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+    .textprov {
+      background: var(--kort); border: 1px solid var(--linje); border-radius: var(--rundning);
+      padding: 1rem 1.2rem; box-shadow: var(--skugga);
+    }
+    .textprov.svag { border-top: 3px solid var(--linje-stark); }
+    .textprov.stark { border-top: 3px solid var(--ok); }
+    .textprov .niva { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 660; color: var(--dov); margin-bottom: 0.4rem; }
+    .textprov.stark .niva { color: var(--ok); }
+    .textprov .citat { font-size: 1rem; line-height: 1.65; }
+    .textprov .varfor { font-size: 0.92rem; color: var(--dov); border-top: 1px dashed var(--linje-stark); padding-top: 0.6rem; margin: 0.8rem 0 0; }
+
+    .fall { border-top: 1px solid var(--linje); margin-top: 3.5rem; padding-top: 0.5rem; }
+    .fall > h2 { margin-top: 0.4rem; }
+  </style>
+</head>
+<body data-nyckel="gran-3-analys-exempel">
+
+<header class="topp">
+  <a href="index.html">← Område 3</a>
+  <span class="harifran"><strong>Gränssnittsdesign · område 3</strong></span>
+  <a href="guide-figma.html#analys">Guiden, avsnitt 10</a>
+</header>
+
+<div class="ram">
+
+  <p class="ledtext">Gränssnittsdesign · område 3 · exempel</p>
+  <h1>Analys i praktiken: fyra par gränssnitt</h1>
+  <p class="inledning">Fyra sajter ska byggas, och till var och en har två liknande gränssnitt
+    jämförts. Du ser båda, kartläggningen, hur man tänker och hur det blir i texten. Varje par
+    visar en egen situation.</p>
+
+  <ul class="rutnat">
+    <li><a class="kort gran" href="#fall-1">
+      <span class="sort">Fall 1 · Receptsajter</span>
+      <span class="rubrik">När båda gör likadant</span>
+      <p>Samma lösning på båda är en konvention. Ta efter den och lägg orden på det som skiljer.</p>
+    </a></li>
+    <li><a class="kort gran" href="#fall-2">
+      <span class="sort">Fall 2 · Klätterhallar</span>
+      <span class="rubrik">När de gör olika</span>
+      <p>Två lösningar på samma problem är två val. Välj efter dina användare, inte efter smak.</p>
+    </a></li>
+    <li><a class="kort gran" href="#fall-3">
+      <span class="sort">Fall 3 · Skivbutiker</span>
+      <span class="rubrik">Det du bara ser när du klickar</span>
+      <p>Två butiker som ser likadana ut, tills du tabbar, söker och lägger i varukorgen. Prova själv.</p>
+    </a></li>
+    <li><a class="kort gran" href="#fall-4">
+      <span class="sort">Fall 4 · Festivaler</span>
+      <span class="rubrik">När du vill göra tvärtom</span>
+      <p>Att bryta mot en konvention går, men det är där motiveringen måste vara som starkast.</p>
+    </a></li>
+  </ul>
+
+  <h2 id="las">Så läser du sidan</h2>
+
+  <p>Alla sajter här är påhittade och byggda för den här sidan, så att varje par tydligt
+    visar en sak. Riktiga sajter är rörigare än så, men du ställer samma frågor till dem.
+    Grunderna, alltså de fem raderna, testet för konvention och formen för slutsatser, står i
+    <a href="guide-figma.html#analys">guiden, avsnitt 10</a>. Den här sidan visar hur de
+    används.</p>
+
+  <p>I varje kartläggning är sista kolumnen, <b>Konvention eller val?</b>, suddad. Bestäm dig
+    först och klicka sedan på raden för att se svaret.</p>
+
+  <p>Under varje fall finns två texter om samma par sajter: en som stannar vid E och en som
+    når A. I den som når A är delarna markerade:</p>
+
+  <ul class="forklaring">
+    <li><span><span class="m-konv">så här</span></span><span>en konvention, alltså något båda gör</span></li>
+    <li><span><span class="m-val">så här</span></span><span>ett enskilt val, alltså där sajterna skiljer sig</span></li>
+    <li><span><span class="m-skal">så här</span></span><span>skälet, som kommer från användarna eller uppgiften</span></li>
+    <li><span><span class="m-bli">så här</span></span><span>det du låter bli</span></li>
+    <li><span><span class="m-omd">så här</span></span><span>ett omdöme. Om något är bra eller dåligt avgör vi med heuristiker i område 4</span></li>
+  </ul>
+
+  <!-- ================================================================== -->
+
+  <section class="fall" id="fall-1">
+    <p class="ledtext">Fall 1 · samma lösning på båda</p>
+    <h2>Receptsajter: när båda gör likadant</h2>
+
+    <div class="egen">
+      <span class="etikett">Sajten som ska byggas</span>
+      <p><b>Halvpris</b>: recept för den som pluggar och har trettio kronor per portion.</p>
+      <p><b>Användaren:</b> lagar mat själv för första gången, ofta med det som redan finns i kylen.</p>
+      <p><b>Jämförs med:</b> Grytan och Skafferiet, två receptsajter.</p>
+    </div>
+
+    <div class="par">
+      <figure class="attrapp">
+        <div class="webblasare" role="img" aria-label="Grytans startsida: logotyp till vänster, meny med fyra val, en stor bild med rubriken Veckans middagar och tre receptkort med bild, namn, tid och svårighet.">
+          <div class="s-flik"><i></i><i></i><i></i><span>Grytan – middag varje dag</span></div>
+          <div class="sajt s-grytan">
+            <div class="s-topp">
+              <span class="s-logo">Grytan</span>
+              <span class="s-meny"><span>Recept</span><span>Veckans meny</span><span>Teman</span><span>⌕ Sök</span></span>
+            </div>
+            <div class="s-hjalte">
+              <strong>Veckans middagar</strong>
+              <span>Fem kvällar, en inköpslista</span>
+            </div>
+            <h4>Populärt just nu</h4>
+            <ul class="s-recept">
+              <li><div class="s-bild s-b1"></div><div><b>Krämig linsgryta</b><span class="s-meta"><span>40 min · Lätt</span><span class="s-hjarta">♥</span></span></div></li>
+              <li><div class="s-bild s-b2"></div><div><b>Kycklinggryta med ris</b><span class="s-meta"><span>50 min · Medel</span><span class="s-hjarta">♡</span></span></div></li>
+              <li><div class="s-bild s-b3"></div><div><b>Pajen alla gillar</b><span class="s-meta"><span>60 min · Medel</span><span class="s-hjarta">♡</span></span></div></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>A · Grytan.</b> Börjar med veckans middagar. Det första receptet är sparat, och därför är hjärtat fyllt.</figcaption>
+      </figure>
+
+      <figure class="attrapp">
+        <div class="webblasare" role="img" aria-label="Skafferiets startsida: logotyp till vänster, meny med tre val, rubriken Vad har du hemma? med ett fält där ingredienserna ägg, pasta och lök är valda, knappen Hitta recept och tre receptkort med bild, namn, tid, svårighet och antal ingredienser.">
+          <div class="s-flik"><i></i><i></i><i></i><span>Skafferiet – laga med det du har</span></div>
+          <div class="sajt s-skafferiet">
+            <div class="s-topp">
+              <span class="s-logo">skafferiet</span>
+              <span class="s-meny"><span>Recept</span><span>Ingredienser</span><span>Tips</span></span>
+            </div>
+            <div class="s-hjalte">
+              <strong>Vad har du hemma?</strong>
+              <div class="s-falt"><span class="s-bricka">ägg ×</span><span class="s-bricka">pasta ×</span><span class="s-bricka">lök ×</span><em>Lägg till ingrediens …</em></div>
+              <span class="s-knapp">Hitta recept</span>
+            </div>
+            <h4>Recept med det du har · 12 träffar</h4>
+            <ul class="s-recept">
+              <li><div class="s-bild s-b4"></div><b>Pasta med stekt lök och ägg</b><span class="s-meta">15 min · Lätt · 4 ingr.</span></li>
+              <li><div class="s-bild s-b5"></div><b>Pastaomelett</b><span class="s-meta">20 min · Lätt · 5 ingr.</span></li>
+              <li><div class="s-bild s-b6"></div><b>Löksoppa på det som finns</b><span class="s-meta">30 min · Lätt · 5 ingr.</span></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>B · Skafferiet.</b> Börjar med frågan om vad du har hemma. De valda ingredienserna är gröna brickor med ett kryss.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Kartläggningen</h3>
+    <div class="tabellsvep">
+      <table class="facit" data-dolj="3">
+        <thead><tr><th>Rad</th><th>A · Grytan</th><th>B · Skafferiet</th><th>Konvention eller val?</th></tr></thead>
+        <tbody>
+          <tr><td><b>Struktur</b></td>
+            <td>Veckans middagar överst, sedan populära recept</td>
+            <td>Sökfältet <i>Vad har du hemma?</i> överst, sedan träffarna</td>
+            <td><b>Val.</b> Börjar i lust eller i ett problem</td></tr>
+          <tr><td><b>Navigation</b></td>
+            <td>Logotyp till vänster, fyra val, sök som ikon längst ut</td>
+            <td>Logotyp till vänster, tre val, sök mitt på sidan</td>
+            <td><b>Konvention:</b> logotyp till vänster, kort meny. <b>Val:</b> var sökningen ligger</td></tr>
+          <tr><td><b>Språk</b></td>
+            <td><i>Veckans middagar</i>, <i>Populärt just nu</i>. Lockar</td>
+            <td><i>Vad har du hemma?</i>, <i>Hitta recept</i>. Frågar och löser</td>
+            <td><b>Konvention:</b> du. <b>Val:</b> inspirera eller hjälpa</td></tr>
+          <tr><td><b>Form</b></td>
+            <td>Terrakotta, rubriker med seriffer, stora bilder. Kort med bild, namn, tid, svårighet</td>
+            <td>Grönt, rubriker utan seriffer, små bilder. Kort med bild, namn, tid, svårighet</td>
+            <td><b>Konvention:</b> receptkortet. <b>Val:</b> färg och typsnitt</td></tr>
+          <tr><td><b>Tillstånd</b></td>
+            <td>Ett sparat recept får ett fyllt hjärta</td>
+            <td>En vald ingrediens blir en grön bricka med kryss</td>
+            <td><b>Konvention:</b> det syns direkt att något är valt</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Så tänker du</h3>
+    <ol class="tanke">
+      <li>Receptkortet ser likadant ut på båda: bild, namn, tid och svårighet. Samma lösning på
+        båda betyder konvention.</li>
+      <li>En konvention tar jag efter utan att argumentera länge. Den finns för att användarna
+        redan känner igen den, och en mening räcker.</li>
+      <li>Det intressanta är startsidan. Grytan utgår från att du vill bli inspirerad, Skafferiet
+        från att du har ett problem. Två lösningar på samma uppgift betyder två val.</li>
+      <li>Vilket passar mina användare? De har lite pengar och en halvfull kyl. Det talar för
+        Skafferiets ingång.</li>
+      <li>Veckans meny låter jag bli. Den behöver uppdateras varje vecka, och Halvpris har bara
+        mig som redaktör. Skälet kommer från uppgiften, inte från vad jag tycker om menyn.</li>
+    </ol>
+
+    <h3>Så blir det i texten</h3>
+    <div class="texter">
+      <article class="textprov svag">
+        <p class="niva">Stannar vid E</p>
+        <p class="citat">Grytan har en terrakottafärgad design med stora bilder och en meny med
+          fyra val. Skafferiet är grönt och har en sökruta mitt på sidan. Båda har recept med
+          bild och tid. <span class="m-omd">Båda sajterna är snygga och lätta att använda.</span></p>
+        <p class="varfor">Allt stämmer, men texten beskriver bara. Halvpris nämns inte, så den
+          som läser vet inte vad du tar med dig. Sista meningen är ett omdöme och inte en
+          iakttagelse.</p>
+      </article>
+      <article class="textprov stark">
+        <p class="niva">Når A</p>
+        <p class="citat"><span class="m-konv">Båda visar recepten som kort med bild, namn, tid
+          och svårighet.</span> Det är en konvention, och den tar jag efter: den som letar recept
+          vet redan var tiden står. <span class="m-val">Startsidorna skiljer sig däremot. Grytan
+          börjar med veckans middagar, Skafferiet med frågan vad du har hemma.</span>
+          <span class="m-skal">Mina användare har trettio kronor och en halvfull kyl</span>, så
+          Halvpris börjar med Skafferiets fråga. <span class="m-bli">Veckans meny tar jag inte
+          efter.</span> <span class="m-skal">Den måste uppdateras varje vecka, och Halvpris har en
+          enda redaktör: jag.</span></p>
+        <p class="varfor">Konventionen får en mening och valet resten av stycket. Båda
+          slutsatserna gäller Halvpris, och det som inte tas efter har ett skäl som inte handlar
+          om smak.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+
+  <section class="fall" id="fall-2">
+    <p class="ledtext">Fall 2 · två olika lösningar</p>
+    <h2>Klätterhallar: när de gör olika</h2>
+
+    <div class="egen">
+      <span class="etikett">Sajten som ska byggas</span>
+      <p><b>Bouldergänget</b>: en ideell klätterklubb med drop-in för nybörjare tisdagar och
+        torsdagar. Högst tjugo personer per kväll.</p>
+      <p><b>Användaren:</b> har aldrig klättrat och undrar om man får komma som man är.</p>
+      <p><b>Jämförs med:</b> Greppet, en stor hall, och Väggen, en mindre hall.</p>
+    </div>
+
+    <div class="par">
+      <figure class="attrapp">
+        <div class="webblasare" role="img" aria-label="Greppets startsida, svart med neongult: logotyp, meny med Boka, Priser, Kurser och Medlem, rubriken Boka din tid, dagflikar, ett rutnät med tider där två är överstrukna och märkta Fullt, en knapp Boka och längst ner en grå rad om introkurs för nya.">
+          <div class="s-flik"><i></i><i></i><i></i><span>Greppet – klätterhall</span></div>
+          <div class="sajt s-greppet">
+            <div class="s-topp">
+              <span class="s-logo">GREPPET</span>
+              <span class="s-meny"><span>Boka</span><span>Priser</span><span>Kurser</span><span>Medlem</span></span>
+            </div>
+            <div class="s-hjalte">
+              <strong>BOKA DIN TID</strong>
+              <div class="s-dagar"><span>Tis 8</span><span>Ons 9</span><span>Tor 10</span></div>
+              <ul class="s-tider">
+                <li>16:00</li><li>17:00</li><li class="s-full">18:00<small>FULLT</small></li>
+                <li>19:00</li><li class="s-full">20:00<small>FULLT</small></li><li>21:00</li>
+              </ul>
+              <span class="s-knapp">BOKA</span>
+            </div>
+            <p class="s-fot">Ny på klättring? Introkurs 395 kr →</p>
+          </div>
+        </div>
+        <figcaption><b>A · Greppet.</b> Börjar med en kalender. Fullbokade tider är grå och
+          överstrukna. Den som är ny hänvisas till en kurs längst ner.</figcaption>
+      </figure>
+
+      <figure class="attrapp">
+        <div class="webblasare" role="img" aria-label="Väggens startsida, ljus med blått: logotyp, meny med Första gången?, Priser och öppettider, Kurser och Kontakt, rubriken Aldrig klättrat? Kom som du är, tre numrerade steg, en ruta med dagens öppettid och pris och en rund knapp Köp entré.">
+          <div class="s-flik"><i></i><i></i><i></i><span>Väggen – klättring för alla</span></div>
+          <div class="sajt s-vaggen">
+            <div class="s-topp">
+              <span class="s-logo">Väggen</span>
+              <span class="s-meny"><span>Första gången?</span><span>Priser &amp; öppettider</span><span>Kurser</span><span>Kontakt</span></span>
+            </div>
+            <div class="s-hjalte">
+              <strong>Aldrig klättrat? Kom som du är.</strong>
+              <ol class="s-steg">
+                <li><span>1</span>Kom hit, du behöver inte boka</li>
+                <li><span>2</span>Hyr skor i kassan, 25 kr</li>
+                <li><span>3</span>Vi visar dig väggen på fem minuter</li>
+              </ol>
+              <div class="s-info">Öppet idag 10–22 · Entré 140 kr</div>
+              <span class="s-knapp">Köp entré</span>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>B · Väggen.</b> Börjar med den som är ny. Pris och öppettid står direkt
+          på startsidan.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Kartläggningen</h3>
+    <div class="tabellsvep">
+      <table class="facit" data-dolj="3">
+        <thead><tr><th>Rad</th><th>A · Greppet</th><th>B · Väggen</th><th>Konvention eller val?</th></tr></thead>
+        <tbody>
+          <tr><td><b>Struktur</b></td>
+            <td>Kalender med lediga tider överst. Priser på en egen sida. Nybörjare längst ner</td>
+            <td>Tre steg för den som är ny överst. Pris och öppettid direkt på startsidan</td>
+            <td><b>Val.</b> Börjar i att boka eller i att förklara</td></tr>
+          <tr><td><b>Navigation</b></td>
+            <td>Fyra val, <i>Boka</i> först och markerat</td>
+            <td>Fyra val, <i>Första gången?</i> först och markerat</td>
+            <td><b>Konvention:</b> fyra–fem val i toppmenyn. <b>Val:</b> vad som står först</td></tr>
+          <tr><td><b>Språk</b></td>
+            <td><i>BOKA DIN TID</i>, <i>Boka</i>. Korta uppmaningar i versaler</td>
+            <td><i>Kom som du är</i>, <i>Köp entré</i>. Hela meningar</td>
+            <td><b>Val.</b> Talar till den som redan klättrar eller till den som är ny</td></tr>
+          <tr><td><b>Form</b></td>
+            <td>Svart och neongult, kantiga knappar, tunga versaler</td>
+            <td>Beige och blått, rundade hörn, numrerade steg</td>
+            <td><b>Val.</b> Den ena ser ut som ett gym, den andra som ett kafé</td></tr>
+          <tr><td><b>Tillstånd</b></td>
+            <td>Fullbokad tid: grå, överstruken, ordet <i>Fullt</i></td>
+            <td>Inget att boka, alltså inget fullt-läge</td>
+            <td><b>Val</b>, som följer av strukturen</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Så tänker du</h3>
+    <ol class="tanke">
+      <li>Här skiljer sig sajterna på nästan varje rad. Då finns det mycket att skriva, men
+        bara om jag förstår <i>varför</i> de valt olika.</li>
+      <li>Greppet räknar med att besökaren redan klättrar och bara vill ha en tid. Väggen
+        räknar med att besökaren är ny och lite nervös. Valen följer av vem de tänker sig.</li>
+      <li>Vem kommer till Bouldergänget? Den som aldrig har klättrat. Då passar Väggens
+        ingång, och det är skälet, inte att Väggen ser trevligare ut.</li>
+      <li>Greppets kalender låter jag bli. Den är inte fel, men vi har drop-in, så det finns
+        inget att boka. Den löser ett problem vi inte har.</li>
+      <li>Även en sajt jag inte följer kan ge en detalj. Drop-in tar högst tjugo personer, och
+        då behöver vi ett läge för <i>fullt</i>. Greppet visar hur ett sådant kan se ut.</li>
+    </ol>
+
+    <h3>Så blir det i texten</h3>
+    <div class="texter">
+      <article class="textprov svag">
+        <p class="niva">Stannar vid E</p>
+        <p class="citat">Greppet har en mörk design med gula detaljer och en kalender där man
+          bokar tid. Väggen är ljusare och har en sida för nybörjare. Greppet verkar vara för
+          proffs och Väggen för nybörjare. <span class="m-omd">Jag tycker att Väggen är bättre.</span></p>
+        <p class="varfor">Den tredje meningen är på väg mot något, för den ser vem sajterna
+          vänder sig till. Sedan kommer ett omdöme i stället för en slutsats om
+          Bouldergänget.</p>
+      </article>
+      <article class="textprov stark">
+        <p class="niva">Når A</p>
+        <p class="citat"><span class="m-val">Greppet börjar med en kalender, Väggen med frågan
+          <i>Aldrig klättrat?</i></span> Det är två val, och de visar vem hallen räknar med: den
+          som redan klättrar och vill ha en tid, eller den som är ny. <span class="m-skal">Bouldergänget
+          finns för den som är ny</span>, så startsidan följer Väggen med tre steg om vad som
+          händer när du kommer. <span class="m-bli">Greppets kalender tar jag inte efter.</span>
+          <span class="m-skal">Vi har drop-in och inget att boka, så den löser ett problem vi inte
+          har.</span> En detalj tar jag ändå: Greppet visar fullbokade tider som grå med ordet
+          <i>Fullt</i>. <span class="m-skal">Drop-in tar högst tjugo personer</span>, och då
+          behöver startsidan kunna säga <i>Fullt idag</i> på samma sätt.</p>
+        <p class="varfor">Valen förklaras med vem de är gjorda för, och samma fråga avgör vad
+          Bouldergänget gör. Texten tar en detalj från sajten den annars inte följer, vilket
+          visar att jämförelsen gjorts rad för rad.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+
+  <section class="fall" id="fall-3">
+    <p class="ledtext">Fall 3 · tillstånd</p>
+    <h2>Skivbutiker: det du bara ser när du klickar</h2>
+
+    <div class="egen">
+      <span class="etikett">Sajten som ska byggas</span>
+      <p><b>Vinylvinden</b>: en webbutik för begagnade skivor där varje skiva bara finns i ett
+        exemplar.</p>
+      <p><b>Användaren:</b> en samlare som letar efter en viss skiva och vill veta om den finns.</p>
+      <p><b>Jämförs med:</b> Spår 2 och Andra sidan, två skivbutiker på nätet.</p>
+    </div>
+
+    <p>De här två butikerna går att använda. Gör det här innan du läser kartläggningen:</p>
+    <ol class="prova">
+      <li>Klicka i sökrutan i Spår 2 och tryck <kbd>Tab</kbd> några gånger. Ser du var du är?
+        Gör likadant i Andra sidan.</li>
+      <li>Lägg en skiva i varukorgen i båda butikerna. Vad ändras? Försök lägga i samma skiva
+        en gång till.</li>
+      <li>Sök på <b>Stjärnfall</b> i båda.</li>
+      <li>Tryck <b>Sök</b> utan att skriva något, i båda.</li>
+    </ol>
+
+    <div class="par" id="butiker">
+      <figure class="attrapp">
+        <div class="webblasare">
+          <div class="s-flik"><i></i><i></i><i></i><span>Spår 2 – begagnad vinyl</span></div>
+          <div class="sajt s-butik s-spar2" data-butik="spar2">
+            <div class="s-topp">
+              <span class="s-logo">Spår 2</span>
+              <span class="s-korg">Varukorg (<span data-antal>0</span>)</span>
+            </div>
+            <form class="s-sokrad" data-sok>
+              <input type="search" aria-label="Sök skiva i Spår 2" placeholder="Artist eller titel">
+              <button type="submit">Sök</button>
+            </form>
+            <p class="s-besked" data-besked></p>
+            <ul class="s-skivor">
+              <li data-text="midnattssol norrsken"><div class="s-omslag s-o1"></div><b>Norrsken</b><span class="s-artist">Midnattssol · 1979</span><span class="s-pris">180 kr</span><button type="button" data-lagg="Norrsken">Lägg i varukorg</button></li>
+              <li data-text="fjärilsfabriken ljusår"><div class="s-omslag s-o2"></div><b>Ljusår</b><span class="s-artist">Fjärilsfabriken · 1984</span><span class="s-pris">220 kr</span><button type="button" data-lagg="Ljusår">Lägg i varukorg</button></li>
+              <li data-text="gråväder regn i juni"><div class="s-omslag s-o4"></div><b>Regn i juni</b><span class="s-artist">Gråväder · 1991</span><span class="s-pris">150 kr</span><button type="button" data-lagg="Regn i juni">Lägg i varukorg</button></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>A · Spår 2.</b></figcaption>
+      </figure>
+
+      <figure class="attrapp">
+        <div class="webblasare">
+          <div class="s-flik"><i></i><i></i><i></i><span>Andra sidan – skivor med historia</span></div>
+          <div class="sajt s-butik s-andra" data-butik="andra">
+            <div class="s-topp">
+              <span class="s-logo">Andra sidan</span>
+              <span class="s-korg">Varukorg (<span data-antal>0</span>)</span>
+            </div>
+            <form class="s-sokrad" data-sok novalidate>
+              <input type="search" aria-label="Sök skiva i Andra sidan" placeholder="Artist eller titel" aria-describedby="andra-besked">
+              <button type="submit">Sök</button>
+            </form>
+            <p class="s-besked" data-besked id="andra-besked" aria-live="polite"></p>
+            <ul class="s-skivor">
+              <li data-text="midnattssol norrsken"><div class="s-omslag s-o1"></div><b>Norrsken</b><span class="s-artist">Midnattssol · 1979</span><span class="s-pris">180 kr</span><button type="button" data-lagg="Norrsken">Lägg i varukorg</button></li>
+              <li data-text="fjärilsfabriken ljusår"><div class="s-omslag s-o2"></div><b>Ljusår</b><span class="s-artist">Fjärilsfabriken · 1984</span><span class="s-pris">220 kr</span><button type="button" data-lagg="Ljusår">Lägg i varukorg</button></li>
+              <li data-text="kaj & kometerna stjärnfall" class="s-sald"><div class="s-omslag s-o3"></div><b>Stjärnfall</b><span class="s-artist">Kaj &amp; Kometerna · 1966</span><span class="s-pris">450 kr</span><button type="button" disabled>Såld</button></li>
+              <li data-text="gråväder regn i juni"><div class="s-omslag s-o4"></div><b>Regn i juni</b><span class="s-artist">Gråväder · 1991</span><span class="s-pris">150 kr</span><button type="button" data-lagg="Regn i juni">Lägg i varukorg</button></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>B · Andra sidan.</b></figcaption>
+      </figure>
+    </div>
+    <p><button type="button" class="knapp tom" data-borja-om>Börja om i båda butikerna</button></p>
+
+    <h3>Kartläggningen</h3>
+    <p>Raden <b>Tillstånd</b> är uppdelad, för det är där skillnaderna finns.</p>
+    <div class="tabellsvep">
+      <table class="facit" data-dolj="3">
+        <thead><tr><th>Rad</th><th>A · Spår 2</th><th>B · Andra sidan</th><th>Konvention eller val?</th></tr></thead>
+        <tbody>
+          <tr><td><b>Struktur</b></td>
+            <td>Sökfält överst, skivorna i ett rutnät</td>
+            <td>Sökfält överst, skivorna i ett rutnät</td>
+            <td><b>Konvention</b></td></tr>
+          <tr><td><b>Navigation</b></td>
+            <td>Logotyp till vänster, varukorg uppe till höger</td>
+            <td>Logotyp till vänster, varukorg uppe till höger</td>
+            <td><b>Konvention</b></td></tr>
+          <tr><td><b>Språk</b></td>
+            <td><i>Lägg i varukorg</i>. Säger ingenting efteråt</td>
+            <td><i>Lägg i varukorg</i>, sedan <i>✓ I varukorgen</i></td>
+            <td><b>Konvention:</b> knappordet. <b>Val:</b> om något sägs efteråt</td></tr>
+          <tr><td><b>Form</b></td>
+            <td>Vitt, röda knappar</td>
+            <td>Vitt, blå knappar</td>
+            <td><b>Val</b>, men ett som säger lite</td></tr>
+          <tr><td><b>Tillstånd: fokus</b></td>
+            <td>Syns inte. Du ser inte var du är när du tabbar</td>
+            <td>Tydlig blå ring runt det du står på</td>
+            <td><b>Val</b></td></tr>
+          <tr><td><b>Tillstånd: lagd i varukorgen</b></td>
+            <td>Siffran i varukorgen ökar, knappen ser likadan ut. Samma skiva går att lägga i flera gånger</td>
+            <td>Knappen blir grön, <i>✓ I varukorgen</i>, och går inte att trycka igen</td>
+            <td><b>Val</b></td></tr>
+          <tr><td><b>Tillstånd: såld skiva</b></td>
+            <td>Visas inte alls. <i>Stjärnfall</i> ger ingen träff</td>
+            <td>Visas grå, märkt <i>Såld</i>, knappen inaktiv</td>
+            <td><b>Val</b></td></tr>
+          <tr><td><b>Tillstånd: ingen träff</b></td>
+            <td>Tom yta</td>
+            <td><i>Inga träffar på …</i> och en länk tillbaka till alla skivor</td>
+            <td><b>Val</b></td></tr>
+          <tr><td><b>Tillstånd: tom sökning</b></td>
+            <td>Ingenting händer</td>
+            <td>Röd kant och <i>Skriv vad du letar efter</i></td>
+            <td><b>Val</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Så tänker du</h3>
+    <ol class="tanke">
+      <li>Om jag bara tittar är butikerna nästan likadana. Fyra rader av fem blir konvention,
+        och om jag stannar där har jag inget att skriva.</li>
+      <li>När jag klickar skiljer de sig på varje punkt. Varje skillnad motsvarar ett
+        tillstånd som jag själv ska rita på en komponent: fokus, aktiv, inaktiv och fel.</li>
+      <li>Den viktigaste skillnaden för Vinylvinden är den sålda skivan. Hos mig finns varje
+        skiva i ett exemplar, så de flesta kommer någon gång att vara sålda. Spår 2 gömmer
+        dem, och Andra sidan visar dem grå.</li>
+      <li>Samlaren som letar efter <i>Stjärnfall</i> vill veta att den har funnits, inte tro
+        att den aldrig fanns. Därför följer jag Andra sidan. Det skälet kommer från
+        användaren.</li>
+      <li>Att fokusmarkeringen saknas i Spår 2 skriver jag som en iakttagelse. Varför det
+        spelar roll kommer med heuristikerna i område 4. För min analys räcker det att min
+        knapp ska ha ett fokustillstånd, vilket uppgiften redan kräver.</li>
+    </ol>
+
+    <h3>Så blir det i texten</h3>
+    <div class="texter">
+      <article class="textprov svag">
+        <p class="niva">Stannar vid E</p>
+        <p class="citat">Spår 2 och Andra sidan är två skivbutiker på nätet. Båda har en sökruta,
+          en varukorg uppe till höger och skivorna i ett rutnät. Spår 2 är röd och Andra sidan är
+          blå. <span class="m-omd">Båda fungerar bra.</span></p>
+        <p class="varfor">Texten bygger på skärmdumpar. Ingen har klickat, och därför syns inte
+          en enda av skillnaderna som faktiskt finns.</p>
+      </article>
+      <article class="textprov stark">
+        <p class="niva">Når A</p>
+        <p class="citat"><span class="m-konv">Struktur, navigation och knappord är desamma i
+          båda butikerna: sökfält överst, varukorg uppe till höger och <i>Lägg i
+          varukorg</i>.</span> Det är konventioner, och Vinylvinden följer dem. Skillnaderna
+          syns först när man klickar. <span class="m-val">När en skiva är såld tar Spår 2 bort
+          den, medan Andra sidan visar den grå med ordet <i>Såld</i>.</span> <span class="m-skal">Hos
+          mig finns varje skiva i ett exemplar</span>, så sålda skivor blir vanliga. En samlare
+          som söker <i>Stjärnfall</i> ska få veta att den har funnits, så jag ritar en inaktiv
+          variant av produktkortet. <span class="m-bli">Spår 2:s sätt att gömma sålda skivor tar
+          jag inte efter.</span> <span class="m-val">Andra sidan svarar också när något gått fel:
+          en tom sökning ger ett felmeddelande och en sökning utan träff ger ett förslag. Spår 2
+          visar ingenting.</span> Därför får mitt sökfält två tillstånd till, fel och tomt
+          resultat.</p>
+        <p class="varfor">Konventionerna får en mening. Resten bygger på det som bara syns när man
+          använder sajterna, och varje skillnad blir ett tillstånd i Vinylvindens
+          komponentbibliotek.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+
+  <section class="fall" id="fall-4">
+    <p class="ledtext">Fall 4 · bryta mot en konvention</p>
+    <h2>Festivaler: när du vill göra tvärtom</h2>
+
+    <div class="egen">
+      <span class="etikett">Sajten som ska byggas</span>
+      <p><b>Vårljus</b>: skolans festival. En dag, en scen, åtta nummer, gratis.</p>
+      <p><b>Användaren:</b> en förälder eller kompis som vill veta när någon de känner står på
+        scen. Läser nästan alltid i mobilen, ofta på plats.</p>
+      <p><b>Jämförs med:</b> Sommarbrus och Skogsrock, två musikfestivaler.</p>
+    </div>
+
+    <div class="telefoner">
+      <figure class="attrapp">
+        <div class="telefon" role="img" aria-label="Sommarbrus i mobilen: logotyp och hamburgermeny, en rosa och lila affisch med 12–14 juni och 40 artister, en märkning Fredag slutsåld, en knapp Köp biljett och rubriken Artister A–Ö med fyra artistrutor.">
+          <div class="sajt s-sommarbrus">
+            <div class="s-mobiltopp"><span class="s-logo">Sommarbrus</span><span class="s-hamburgare">☰</span></div>
+            <div class="s-affisch">
+              <span>12–14 juni · Stadsparken</span>
+              <strong>3 dagar<br>40 artister</strong>
+              <span class="s-slutsalt">Fredag slutsåld</span>
+            </div>
+            <span class="s-mknapp">Köp biljett</span>
+            <p class="s-mrubrik">Artister A–Ö</p>
+            <ul class="s-artister"><li>Aurora Bay</li><li>Bläckfisk</li><li>Cirkeln</li><li>Dagsljus</li></ul>
+          </div>
+        </div>
+        <figcaption><b>A · Sommarbrus</b>, startsidan.</figcaption>
+      </figure>
+
+      <figure class="attrapp">
+        <div class="telefon" role="img" aria-label="Skogsrock i mobilen: logotyp och hamburgermeny, en mörkgrön affisch med 14–15 augusti, en knapp Biljetter och rubriken Line-up med fyra artistrutor.">
+          <div class="sajt s-skogsrock">
+            <div class="s-mobiltopp"><span class="s-logo">SKOGSROCK</span><span class="s-hamburgare">☰</span></div>
+            <div class="s-affisch">
+              <span>14–15 aug · Mossberga</span>
+              <strong>Skogsrock 2027</strong>
+            </div>
+            <span class="s-mknapp">Biljetter</span>
+            <p class="s-mrubrik">Line-up</p>
+            <ul class="s-artister"><li>Granris</li><li>Mossa</li><li>Nattuggla</li><li>Tallbarr</li></ul>
+          </div>
+        </div>
+        <figcaption><b>B · Skogsrock</b>, startsidan.</figcaption>
+      </figure>
+
+      <figure class="attrapp">
+        <div class="telefon" role="img" aria-label="Skogsrocks schemasida under festivalen: fem tider, de två första nedtonade, den tredje grön och märkt Pågår nu.">
+          <div class="sajt s-skogsrock">
+            <div class="s-mobiltopp"><span class="s-logo">SKOGSROCK</span><span class="s-hamburgare">☰</span></div>
+            <p class="s-mrubrik">Schema · lördag</p>
+            <ul class="s-schema">
+              <li class="s-forbi"><time>14:00</time>Tallbarr</li>
+              <li class="s-forbi"><time>15:30</time>Mossa</li>
+              <li class="s-pagar"><time>17:00</time><span><small>Pågår nu</small>Nattuggla</span></li>
+              <li><time>19:00</time>Granris</li>
+              <li><time>21:00</time>Kvällens hemlighet</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>B · Skogsrock</b>, schemat under festivalen. Ett klick bort från startsidan.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Kartläggningen</h3>
+    <div class="tabellsvep">
+      <table class="facit" data-dolj="3">
+        <thead><tr><th>Rad</th><th>A · Sommarbrus</th><th>B · Skogsrock</th><th>Konvention eller val?</th></tr></thead>
+        <tbody>
+          <tr><td><b>Struktur</b></td>
+            <td>Affisch och biljettknapp överst, artister under. Schemat på en egen sida</td>
+            <td>Affisch och biljettknapp överst, artister under. Schemat på en egen sida</td>
+            <td><b>Konvention</b> för festivalsajter</td></tr>
+          <tr><td><b>Navigation</b></td>
+            <td>Hamburgermeny: Artister, Schema, Biljetter, Info</td>
+            <td>Hamburgermeny: Line-up, Schema, Biljetter, Info</td>
+            <td><b>Konvention</b></td></tr>
+          <tr><td><b>Språk</b></td>
+            <td><i>Köp biljett</i>, <i>Artister A–Ö</i></td>
+            <td><i>Biljetter</i>, <i>Line-up</i></td>
+            <td><b>Konvention:</b> biljetten först. <b>Val:</b> svenska eller engelska ord</td></tr>
+          <tr><td><b>Form</b></td>
+            <td>Rosa och lila, stor affisch, datum och plats högst upp</td>
+            <td>Mörkgrönt, stor affisch, datum och plats högst upp</td>
+            <td><b>Konvention:</b> affischen med datum. <b>Val:</b> färgerna</td></tr>
+          <tr><td><b>Tillstånd</b></td>
+            <td>Slutsålda dagar märks på affischen</td>
+            <td>Under festivalen: spelade nummer tonas ner, det som spelas märks <i>Pågår nu</i></td>
+            <td><b>Val</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Så tänker du</h3>
+    <ol class="tanke">
+      <li>Här gör båda nästan allt likadant: affisch, biljettknapp, schemat på en egen sida.
+        Det är konventioner för festivalsajter.</li>
+      <li>Men en konvention löser ett visst problem. Här är problemet att sälja biljetter till
+        fyrtio artister under flera dagar. Vårljus är gratis och har åtta nummer under en
+        eftermiddag, så det problemet finns inte.</li>
+      <li>Därför bryter jag mot två konventioner. Biljettknappen försvinner, och schemat flyttar
+        upp på startsidan. Det är på det här stället texten behöver sitt starkaste skäl.</li>
+      <li>Jag bryter inte mot allt. Hamburgermenyn och den stora rubriken med datum behåller
+        jag, så att sajten fortfarande känns igen som en festival.</li>
+      <li>Från Skogsrock tar jag <i>Pågår nu</i>. Under festivalen öppnar föräldrarna sajten
+        för att se vem som står på scen, och då är det läget som betyder något.</li>
+    </ol>
+
+    <p>Så här ser startsidan ut när slutsatserna är dragna. Konventionerna som behålls och
+      den som bryts syns direkt:</p>
+
+    <div class="telefoner">
+      <figure class="attrapp">
+        <div class="telefon" role="img" aria-label="Vårljus i mobilen: logotyp och hamburgermeny, rubriken Vårljus med datum och plats, och direkt under schemat med åtta nummer där ett är märkt Pågår nu. Ingen biljettknapp.">
+          <div class="sajt s-varljus">
+            <div class="s-mobiltopp"><span class="s-logo">Vårljus</span><span class="s-hamburgare">☰</span></div>
+            <div class="s-rubrik"><strong>Vårljus 2027</strong><span>Fredag 28 maj · Aulan · Gratis</span></div>
+            <ul class="s-schema">
+              <li class="s-forbi"><time>13:00</time>Kören</li>
+              <li class="s-forbi"><time>13:20</time>Dansgruppen 2B</li>
+              <li class="s-pagar"><time>13:45</time><span><small>Pågår nu</small>Ensemble Fyra</span></li>
+              <li><time>14:10</time>Teatern: Ett utdrag</li>
+              <li><time>14:40</time>Paus · fika i matsalen</li>
+              <li><time>15:00</time>Bandet från estet 3</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><b>Vårljus</b>, startsidan. Hamburgermenyn och rubriken med datum är
+          konventioner och finns kvar. Biljettknappen och den separata schemasidan är borta.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Så blir det i texten</h3>
+    <div class="texter">
+      <article class="textprov svag">
+        <p class="niva">Stannar vid E</p>
+        <p class="citat">Sommarbrus och Skogsrock har båda stora bilder på artisterna och en
+          knapp för att köpa biljett. Schemat ligger på en egen sida. Vårljus kommer också att ha
+          stora bilder och ett schema. Jag har inspirerats av båda.</p>
+        <p class="varfor">Här finns ett försök att nämna den egna sajten, men <i>inspirerats
+          av</i> säger inte vad som tas efter eller varför. Att schemat ligger på en egen sida
+          tas efter utan att någon frågat om det passar Vårljus.</p>
+      </article>
+      <article class="textprov stark">
+        <p class="niva">Når A</p>
+        <p class="citat"><span class="m-konv">Båda festivalerna börjar med en affisch och en
+          biljettknapp och lägger schemat på en egen sida.</span> Det är konventioner för
+          festivalsajter, och de löser deras problem: att sälja biljetter till fyrtio artister
+          under flera dagar. <span class="m-bli">Vårljus bryter mot dem.</span> <span class="m-skal">Festivalen
+          är gratis och har åtta nummer på en scen under en eftermiddag</span>, så
+          biljettknappen försvinner och schemat flyttar upp på startsidan. <span class="m-skal">Den som
+          öppnar sajten vill veta när ens barn eller kompis står på scen</span>, och då ska svaret
+          inte ligga ett klick bort. Hamburgermenyn och den stora rubriken med datum behåller
+          jag, så att sajten fortfarande känns igen som en festival. <span class="m-val">Från
+          Skogsrock tar jag markeringen <i>Pågår nu</i></span>, som jag ritar som ett eget
+          tillstånd i schemakomponenten.</p>
+        <p class="varfor">Texten bryter mot en konvention och förklarar varför, med två skäl. Den
+          säger också vilka konventioner som behålls, så att den som läser ser att brottet är
+          avgränsat.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+
+  <h2 id="lagen">Fyra lägen, en tabell</h2>
+
+  <p>De fyra fallen motsvarar fyra situationer du kommer att hamna i när du jämför två
+    riktiga sajter. Känn igen läget, så vet du vad texten behöver.</p>
+
+  <div class="tabellsvep">
+    <table>
+      <thead><tr><th>Det du ser</th><th>Det betyder</th><th>Det här behöver texten</th></tr></thead>
+      <tbody>
+        <tr><td>Samma lösning på båda</td><td>En konvention</td>
+          <td>Ta efter. En mening räcker. Lägg orden på det som skiljer.</td></tr>
+        <tr><td>Två olika lösningar på samma problem</td><td>Två enskilda val</td>
+          <td>Säg vem varje val är gjort för. Välj efter dina användare och säg vad du låter bli.</td></tr>
+        <tr><td>Skillnaden syns först när du klickar</td><td>Olika tillstånd</td>
+          <td>Varje skillnad är ett tillstånd att rita i ditt komponentbibliotek.</td></tr>
+        <tr><td>Du gör tvärtom mot båda</td><td>Du bryter en konvention</td>
+          <td>Det starkaste skälet i texten. Säg också vad du behåller, så att sajten känns igen.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notis varna">
+    <span class="rubrik">Tre meningar som håller texten kvar vid E</span>
+    <p><i>Båda är snygga</i>, <i>Jag tycker X är bättre</i> och <i>Jag har inspirerats av
+      båda</i>. De två första är omdömen, och om något är bra bedömer vi med heuristiker i
+      område 4. Den tredje låter som en slutsats men säger inte vad du tar efter eller
+      varför. Byt ut den mot <i>De gör X. Jag tar efter det, därför att …</i></p>
+  </div>
+
+  <div class="notis">
+    <span class="rubrik">Fel par</span>
+    <p>Hade Vårljus jämförts med en musikapp hade det inte gått att skriva något av det här.
+      Appen löser en annan uppgift, så det finns ingen konvention att hitta och inget val att
+      förstå. Kontrollera att dina två sajter löser samma uppgift som din egen innan du lägger
+      tid på kartläggningen.</p>
+  </div>
+
+  <p>Varje <i>Når A</i>-text ovan är ungefär 120 ord. Tre eller fyra sådana stycken om samma
+    två sajter blir en hel analys på 400 ord. Kraven står i
+    <a href="uppgift.html">uppgiften</a> och metoden i <a href="guide-figma.html#analys">guiden,
+    avsnitt 10</a>.</p>
+
+  <footer class="fot">
+    <p><a href="index.html">Tillbaka till område 3</a> ·
+      <a href="guide-figma.html#analys">Guiden, avsnitt 10</a> ·
+      <a href="uppgift.html">Uppgift 3</a></p>
+  </footer>
+
+</div>
+
+<script src="../paket.js"></script>
+<script>
+  /* Skivbutikerna i fall 3. Allt sköts av en lyssnare per butik på det yttersta
+     elementet (data-butik), så att "Börja om" kan byta ut butikens HTML utan att
+     något behöver kopplas in igen. Utan JavaScript går sidan fortfarande att läsa:
+     kartläggningen beskriver vad som händer. */
+  (function () {
+    "use strict";
+
+    var butiker = Array.prototype.slice.call(document.querySelectorAll("[data-butik]"));
+    var original = butiker.map(function (b) { return b.innerHTML; });
+
+    function sok(butik, fraga) {
+      var traffar = 0;
+      Array.prototype.forEach.call(butik.querySelectorAll(".s-skivor li"), function (li) {
+        var visa = !fraga || li.dataset.text.indexOf(fraga) !== -1;
+        li.hidden = !visa;
+        if (visa) { traffar++; }
+      });
+      return traffar;
+    }
+
+    function antal(butik) {
+      var ruta = butik.querySelector("[data-antal]");
+      ruta.textContent = String(parseInt(ruta.textContent, 10) + 1);
+    }
+
+    /* Spår 2: tyst. Ingen tom-sökning, inget besked, samma skiva kan läggas i igen. */
+    function spar2(butik) {
+      butik.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var fraga = butik.querySelector("input").value.trim().toLowerCase();
+        if (!fraga) { return; }
+        sok(butik, fraga);
+      });
+      butik.addEventListener("click", function (e) {
+        if (e.target.closest("[data-lagg]")) { antal(butik); }
+      });
+    }
+
+    /* Andra sidan: säger vad som hänt, varje gång. */
+    function andra(butik) {
+      function besked(text, fel) {
+        var p = butik.querySelector("[data-besked]");
+        p.textContent = text;
+        p.classList.toggle("s-fel", !!fel);
+        return p;
+      }
+
+      function visaAllaLank(p, inledd) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = inledd ? "visa alla skivor." : "Visa alla skivor";
+        b.setAttribute("data-visa-alla", "");
+        p.appendChild(document.createTextNode(" "));
+        p.appendChild(b);
+      }
+
+      butik.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var falt = butik.querySelector("input");
+        var fraga = falt.value.trim().toLowerCase();
+        if (!fraga) {
+          falt.classList.add("s-fel");
+          falt.setAttribute("aria-invalid", "true");
+          besked("Skriv vad du letar efter, till exempel en artist.", true);
+          falt.focus();
+          return;
+        }
+        falt.classList.remove("s-fel");
+        falt.removeAttribute("aria-invalid");
+        var n = sok(butik, fraga);
+        var p = besked(n === 0
+          ? "Inga träffar på ”" + falt.value.trim() + "”. Kolla stavningen, eller"
+          : n + (n === 1 ? " träff" : " träffar") + " på ”" + falt.value.trim() + "”.");
+        visaAllaLank(p, n === 0);
+      });
+
+      butik.addEventListener("input", function (e) {
+        if (e.target.matches("input") && e.target.classList.contains("s-fel")) {
+          e.target.classList.remove("s-fel");
+          e.target.removeAttribute("aria-invalid");
+          besked("");
+        }
+      });
+
+      butik.addEventListener("click", function (e) {
+        var lagg = e.target.closest("[data-lagg]");
+        if (lagg && !lagg.disabled) {
+          antal(butik);
+          lagg.textContent = "✓ I varukorgen";
+          lagg.disabled = true;
+          lagg.classList.add("s-lagd");
+          besked(lagg.dataset.lagg + " ligger i varukorgen.");
+          return;
+        }
+        if (e.target.closest("[data-visa-alla]")) {
+          butik.querySelector("input").value = "";
+          sok(butik, "");
+          besked("");
+          butik.querySelector("input").focus();
+        }
+      });
+    }
+
+    butiker.forEach(function (butik) {
+      if (butik.dataset.butik === "spar2") { spar2(butik); } else { andra(butik); }
+    });
+
+    var borjaOm = document.querySelector("[data-borja-om]");
+    if (borjaOm) {
+      borjaOm.addEventListener("click", function () {
+        butiker.forEach(function (butik, i) { butik.innerHTML = original[i]; });
+      });
+    }
+  })();
+</script>
+</body>
+</html>
